@@ -1,122 +1,82 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState } from 'react';
+import Sidebar from './components/Sidebar';
+import Header from './components/Header';
+import SummaryCards from './components/SummaryCards';
+import ScenarioSelector from './components/ScenarioSelector';
+import IncidentSummary from './components/IncidentSummary';
+import LogViewer from './components/LogViewer';
+import AIAnalysis from './components/AIAnalysis';
+import IncidentClusters from './components/IncidentClusters';
+import HistoricalIncidents from './components/HistoricalIncidents';
+import Charts from './components/Charts';
+import Timeline from './components/Timeline';
+import AIReport from './components/AIReport';
+import CommandSuggestions from './components/CommandSuggestions';
+import { scenarios } from './data/mockData';
+import type { ScenarioType, LogEntry } from './types';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [activeItem, setActiveItem] = useState('dashboard');
+  const [selectedScenario, setSelectedScenario] = useState<ScenarioType>('healthy');
+  const [selectedLog, setSelectedLog] = useState<LogEntry | null>(null);
+
+  const currentData = scenarios[selectedScenario];
+
+  const getSystemStatus = () => {
+    if (currentData.summary.criticalIncidents > 0) return 'critical';
+    if (currentData.summary.actionable > 100) return 'warning';
+    return 'healthy';
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen bg-background">
+      <Sidebar activeItem={activeItem} onItemClick={setActiveItem} />
+      <Header systemStatus={getSystemStatus()} />
+      
+      <main className="ml-64 pt-16 p-6">
+        <ScenarioSelector 
+          selectedScenario={selectedScenario} 
+          onScenarioChange={setSelectedScenario} 
+        />
+        
+        <SummaryCards
+          totalLogs={currentData.summary.totalLogs}
+          noiseFiltered={currentData.summary.noiseFiltered}
+          actionable={currentData.summary.actionable}
+          criticalIncidents={currentData.summary.criticalIncidents}
+        />
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+          <div className="lg:col-span-2">
+            <IncidentSummary incident={currentData.incidentSummary} />
+          </div>
+          <div>
+            <AIAnalysis selectedLog={selectedLog} />
+          </div>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <Charts chartData={currentData.chartData} />
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          <LogViewer 
+            logs={currentData.logs} 
+            onLogSelect={setSelectedLog}
+            selectedLog={selectedLog}
+          />
+          <Timeline events={currentData.timeline} />
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          <IncidentClusters clusters={currentData.clusters} />
+          <HistoricalIncidents incidents={currentData.historicalIncidents} />
+        </div>
+
+        <AIReport report={currentData.aiReport} />
+
+        <CommandSuggestions commands={currentData.commands} />
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;

@@ -1,14 +1,14 @@
 import { motion } from 'framer-motion';
 import { Brain, Sparkles, AlertCircle, CheckCircle, Target, Zap } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import type { LogEntry, AIAnalysis } from '../types';
+import type { LogEntry, AIAnalysisType } from '../types';
 
 interface AIAnalysisProps {
   selectedLog: LogEntry | null;
 }
 
 const AIAnalysis = ({ selectedLog }: AIAnalysisProps) => {
-  const [analysis, setAnalysis] = useState<AIAnalysis | null>(null);
+  const [analysis, setAnalysis] = useState<AIAnalysisType | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [displayText, setDisplayText] = useState('');
 
@@ -20,7 +20,7 @@ const AIAnalysis = ({ selectedLog }: AIAnalysisProps) => {
 
       // Simulate AI analysis with typing effect
       setTimeout(() => {
-        const mockAnalysis: AIAnalysis = {
+        const mockAnalysis: AIAnalysisType = {
           classification: selectedLog.level === 'ERROR' || selectedLog.level === 'CRITICAL' 
             ? 'Critical Error' 
             : selectedLog.level === 'WARN' 

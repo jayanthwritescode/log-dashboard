@@ -39,7 +39,7 @@ export interface HistoricalIncident {
   status: 'resolved' | 'mitigated' | 'investigating';
 }
 
-export interface AIAnalysis {
+export interface AIAnalysisType {
   classification: string;
   noiseOrActionable: 'noise' | 'actionable';
   confidence: number;

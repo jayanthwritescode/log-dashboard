@@ -1,193 +1,81 @@
 import { motion } from 'framer-motion';
-import { Brain, Sparkles, AlertCircle, CheckCircle, Target, Zap } from 'lucide-react';
-import { useState, useEffect } from 'react';
-import type { LogEntry, AIAnalysisType } from '../types';
+import type { IncidentSummary, LogEntry } from '../types';
 
 interface AIAnalysisProps {
   selectedLog: LogEntry | null;
+  incident: IncidentSummary;
 }
 
-const AIAnalysis = ({ selectedLog }: AIAnalysisProps) => {
-  const [analysis, setAnalysis] = useState<AIAnalysisType | null>(null);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [displayText, setDisplayText] = useState('');
+const AIAnalysis = ({ selectedLog, incident }: AIAnalysisProps) => {
+  const classification = selectedLog
+    ? selectedLog.level === 'CRITICAL' || selectedLog.level === 'ERROR'
+      ? 'Actionable production fault'
+      : selectedLog.level === 'WARN'
+        ? 'Potential degradation'
+        : 'Low-priority signal'
+    : 'Primary incident cluster';
 
-  useEffect(() => {
-    if (selectedLog) {
-      setIsAnalyzing(true);
-      setDisplayText('');
-      setAnalysis(null);
-
-      // Simulate AI analysis with typing effect
-      setTimeout(() => {
-        const mockAnalysis: AIAnalysisType = {
-          classification: selectedLog.level === 'ERROR' || selectedLog.level === 'CRITICAL' 
-            ? 'Critical Error' 
-            : selectedLog.level === 'WARN' 
-            ? 'Warning' 
-            : 'Informational',
-          noiseOrActionable: selectedLog.level === 'INFO' ? 'noise' : 'actionable',
-          confidence: Math.floor(Math.random() * 15) + 85,
-          reason: `Log entry from ${selectedLog.service} indicates ${selectedLog.level.toLowerCase()} condition requiring attention.`,
-          likelyRootCause: selectedLog.message.includes('timeout') 
-            ? 'Network latency or upstream service unavailability' 
-            : selectedLog.message.includes('memory') 
-            ? 'Resource exhaustion or memory leak' 
-            : selectedLog.message.includes('connection') 
-            ? 'Database or service connectivity issue' 
-            : 'Application or infrastructure issue',
-          suggestedResolution: selectedLog.level === 'CRITICAL' 
-            ? 'Immediate investigation required. Check service health and restart if necessary.' 
-            : selectedLog.level === 'ERROR' 
-            ? 'Review error details and implement appropriate fix.' 
-            : 'Monitor for patterns and consider optimization if recurring.',
-          estimatedImpact: selectedLog.level === 'CRITICAL' 
-            ? 'High - Service degradation or outage possible' 
-            : selectedLog.level === 'ERROR' 
-            ? 'Medium - May affect user experience' 
-            : 'Low - Informational only',
-        };
-
-        setAnalysis(mockAnalysis);
-        setIsAnalyzing(false);
-
-        // Typing animation for the reason
-        const text = mockAnalysis.reason;
-        let index = 0;
-        const interval = setInterval(() => {
-          if (index < text.length) {
-            setDisplayText(text.slice(0, index + 1));
-            index++;
-          } else {
-            clearInterval(interval);
-          }
-        }, 20);
-
-        return () => clearInterval(interval);
-      }, 500);
-    }
-  }, [selectedLog]);
-
-  if (!selectedLog) {
-    return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="bg-card border border-border rounded-xl p-6 mb-6"
-      >
-        <div className="flex items-center justify-center h-48 text-gray-400">
-          <div className="text-center">
-            <Brain className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p>Select a log entry to see AI analysis</p>
-          </div>
-        </div>
-      </motion.div>
-    );
-  }
+  const impact = selectedLog
+    ? selectedLog.level === 'CRITICAL'
+      ? 'High - customer-facing paths may be degraded'
+      : selectedLog.level === 'ERROR'
+        ? 'Medium - service reliability risk'
+        : 'Low - monitor for recurrence'
+    : 'High - checkout traffic depends on affected services';
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
+    <motion.section
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="bg-card border border-border rounded-xl p-6 mb-6"
+      transition={{ duration: 0.22 }}
+      className="rounded-xl border border-border bg-card p-5"
     >
-      <div className="flex items-center gap-3 mb-6">
-        <div className="p-2 bg-accent/10 rounded-lg">
-          <Brain className="w-5 h-5 text-accent" />
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-gray-500">AI Investigation</p>
+          <h2 className="mt-1 text-base font-semibold text-white">
+            {selectedLog ? `Focused on ${selectedLog.service}` : 'Investigation summary'}
+          </h2>
         </div>
-        <h2 className="text-lg font-semibold text-white">AI Analysis</h2>
-        {isAnalyzing && (
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-          >
-            <Sparkles className="w-4 h-4 text-accent" />
-          </motion.div>
-        )}
+        <span className="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-xs font-medium text-blue-300">
+          {incident.confidence}% confidence
+        </span>
       </div>
 
-      {isAnalyzing ? (
-        <div className="flex items-center justify-center h-32">
-          <div className="flex items-center gap-2 text-gray-400">
-            <motion.div
-              animate={{ opacity: [0.3, 1, 0.3] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
-              className="w-2 h-2 bg-accent rounded-full"
-            />
-            <motion.div
-              animate={{ opacity: [0.3, 1, 0.3] }}
-              transition={{ duration: 1.5, repeat: Infinity, delay: 0.2 }}
-              className="w-2 h-2 bg-accent rounded-full"
-            />
-            <motion.div
-              animate={{ opacity: [0.3, 1, 0.3] }}
-              transition={{ duration: 1.5, repeat: Infinity, delay: 0.4 }}
-              className="w-2 h-2 bg-accent rounded-full"
-            />
-            <span className="ml-2">Analyzing log entry...</span>
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <InvestigationField label="Classification" value={classification} />
+        <InvestigationField label="Root Cause" value={incident.rootCause} />
+        <InvestigationField label="Impact" value={impact} />
+        <InvestigationField
+          label="Explanation"
+          value={
+            selectedLog
+              ? `${selectedLog.level} signal from ${selectedLog.service}: ${selectedLog.message}`
+              : 'Repeated failures across the same dependency indicate an infrastructure or datastore availability issue.'
+          }
+          wide
+        />
+        <InvestigationField label="Suggested Resolution" value={incident.recommendations[0]} wide />
+        <div className="rounded-lg border border-border bg-slate-900/60 p-3">
+          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">Affected Services</p>
+          <div className="flex flex-wrap gap-2">
+            {incident.affectedServices.map((service) => (
+              <span key={service} className="rounded-md border border-border bg-card px-2 py-1 text-xs text-gray-300">
+                {service}
+              </span>
+            ))}
           </div>
         </div>
-      ) : analysis ? (
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-slate-800/50 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <Target className="w-4 h-4 text-accent" />
-                <span className="text-sm text-gray-400">Classification</span>
-              </div>
-              <p className="text-white font-medium">{analysis.classification}</p>
-            </div>
-            <div className="bg-slate-800/50 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <Zap className="w-4 h-4 text-accent" />
-                <span className="text-sm text-gray-400">Type</span>
-              </div>
-              <p className={`font-medium ${analysis.noiseOrActionable === 'actionable' ? 'text-green-400' : 'text-gray-400'}`}>
-                {analysis.noiseOrActionable === 'actionable' ? 'Actionable' : 'Noise'}
-              </p>
-            </div>
-          </div>
-
-          <div className="bg-slate-800/50 rounded-lg p-4">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-accent" />
-                <span className="text-sm text-gray-400">AI Reasoning</span>
-              </div>
-              <span className="text-sm text-accent font-medium">{analysis.confidence}% confidence</span>
-            </div>
-            <p className="text-gray-300">{displayText}</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-slate-800/50 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <AlertCircle className="w-4 h-4 text-warning" />
-                <span className="text-sm text-gray-400">Likely Root Cause</span>
-              </div>
-              <p className="text-gray-300">{analysis.likelyRootCause}</p>
-            </div>
-            <div className="bg-slate-800/50 rounded-lg p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <CheckCircle className="w-4 h-4 text-healthy" />
-                <span className="text-sm text-gray-400">Suggested Resolution</span>
-              </div>
-              <p className="text-gray-300">{analysis.suggestedResolution}</p>
-            </div>
-          </div>
-
-          <div className="bg-slate-800/50 rounded-lg p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <AlertCircle className="w-4 h-4 text-critical" />
-              <span className="text-sm text-gray-400">Estimated Impact</span>
-            </div>
-            <p className="text-gray-300">{analysis.estimatedImpact}</p>
-          </div>
-        </div>
-      ) : null}
-    </motion.div>
+      </div>
+    </motion.section>
   );
 };
+
+const InvestigationField = ({ label, value, wide = false }: { label: string; value: string; wide?: boolean }) => (
+  <div className={`rounded-lg border border-border bg-slate-900/60 p-3 ${wide ? 'xl:col-span-2' : ''}`}>
+    <p className="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
+    <p className="text-sm leading-5 text-gray-200">{value}</p>
+  </div>
+);
 
 export default AIAnalysis;

@@ -1,88 +1,39 @@
-import { motion } from 'framer-motion';
-import { Search, Bell, User, Activity } from 'lucide-react';
-import { useState } from 'react';
+import { Search } from 'lucide-react';
 
 interface HeaderProps {
-  systemStatus: 'healthy' | 'warning' | 'critical';
+  systemStatus: 'idle' | 'healthy' | 'warning' | 'critical';
 }
 
 const Header = ({ systemStatus }: HeaderProps) => {
-  const [searchQuery, setSearchQuery] = useState('');
-
-  const getStatusColor = () => {
-    switch (systemStatus) {
-      case 'healthy':
-        return 'bg-green-500';
-      case 'warning':
-        return 'bg-yellow-500';
-      case 'critical':
-        return 'bg-red-500';
-      default:
-        return 'bg-green-500';
-    }
-  };
-
-  const getStatusText = () => {
-    switch (systemStatus) {
-      case 'healthy':
-        return 'All Systems Operational';
-      case 'warning':
-        return 'Degraded Performance';
-      case 'critical':
-        return 'Critical Issues Detected';
-      default:
-        return 'All Systems Operational';
-    }
-  };
+  const status = {
+    idle: { label: 'Awaiting upload', className: 'bg-gray-500' },
+    healthy: { label: 'Healthy', className: 'bg-healthy' },
+    warning: { label: 'Degraded', className: 'bg-warning' },
+    critical: { label: 'Incident detected', className: 'bg-critical' },
+  }[systemStatus];
 
   return (
-    <motion.header
-      initial={{ y: -50, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.3 }}
-      className="fixed top-0 left-64 right-0 h-16 bg-card border-b border-border flex items-center justify-between px-6 z-40"
-    >
-      <div className="flex items-center gap-4">
-        <h1 className="text-xl font-bold text-white">AI Log Intelligence Dashboard</h1>
+    <header className="fixed left-64 right-0 top-0 z-40 flex h-16 items-center justify-between border-b border-border bg-background/95 px-6 backdrop-blur max-lg:left-0">
+      <div>
+        <p className="text-xs font-medium uppercase tracking-[0.18em] text-gray-500">Production Observability</p>
+        <h1 className="text-sm font-semibold text-white">Log Analysis Workspace</h1>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+      <div className="flex items-center gap-3">
+        <div className="relative hidden md:block">
+          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-500" />
           <input
             type="text"
-            placeholder="Search logs, incidents..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 pr-4 py-2 bg-slate-800 border border-border rounded-lg text-sm text-white placeholder-gray-400 focus:outline-none focus:border-accent w-64"
+            placeholder="Search incidents, services, logs"
+            className="h-9 w-72 rounded-lg border border-border bg-card pl-9 pr-3 text-sm text-white placeholder:text-gray-500 focus:border-accent focus:outline-none"
           />
         </div>
-
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="relative p-2 rounded-lg hover:bg-slate-700 transition-colors"
-        >
-          <Bell className="w-5 h-5 text-gray-400" />
-          <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
-        </motion.button>
-
-        <div className="flex items-center gap-2 px-3 py-2 bg-slate-800 rounded-lg border border-border">
-          <Activity className={`w-4 h-4 ${getStatusColor()}`} />
-          <span className="text-sm text-gray-300">{getStatusText()}</span>
+        <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
+          <span className={`h-2 w-2 rounded-full ${status.className}`} />
+          <span className="text-xs font-medium text-gray-300">{status.label}</span>
         </div>
-
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-700 transition-colors"
-        >
-          <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center">
-            <User className="w-4 h-4 text-white" />
-          </div>
-        </motion.button>
       </div>
-    </motion.header>
+    </header>
   );
 };
 

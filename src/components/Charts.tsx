@@ -1,103 +1,86 @@
 import { motion } from 'framer-motion';
-import { LineChart, Line, PieChart, Pie, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
-import { TrendingUp, PieChart as PieIcon, BarChart3 } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { ChartData } from '../types';
 
 interface ChartsProps {
   chartData: ChartData;
 }
 
-const Charts = ({ chartData }: ChartsProps) => {
-
-  return (
+const Charts = ({ chartData }: ChartsProps) => (
+  <section>
+    <div className="mb-3 flex items-center justify-between">
+      <h2 className="text-sm font-semibold text-white">Charts</h2>
+      <span className="text-xs text-gray-500">Signal trends and distribution</span>
+    </div>
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6"
+      transition={{ duration: 0.22 }}
+      className="grid grid-cols-1 gap-3 xl:grid-cols-3"
     >
-      {/* Logs Over Time - Line Chart */}
-      <motion.div
-        whileHover={{ scale: 1.02 }}
-        className="bg-card border border-border rounded-xl p-6 lg:col-span-2"
-      >
-        <div className="flex items-center gap-3 mb-4">
-          <TrendingUp className="w-5 h-5 text-accent" />
-          <h2 className="text-lg font-semibold text-white">Logs Over Time</h2>
-        </div>
-        <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={chartData.logsOverTime}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-            <XAxis dataKey="time" stroke="#94a3b8" />
-            <YAxis stroke="#94a3b8" />
-            <Tooltip
-              contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px' }}
-              itemStyle={{ color: '#f1f5f9' }}
-            />
-            <Line type="monotone" dataKey="count" stroke="#3B82F6" strokeWidth={2} dot={{ fill: '#3B82F6' }} />
+      <ChartCard title="Volume over time" className="xl:col-span-2">
+        <ResponsiveContainer width="100%" height={220}>
+          <LineChart data={chartData.logsOverTime} margin={{ top: 8, right: 16, bottom: 0, left: -18 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#233044" />
+            <XAxis dataKey="time" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+            <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+            <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: '#e2e8f0' }} />
+            <Line type="monotone" dataKey="count" stroke="#60A5FA" strokeWidth={2} dot={false} />
           </LineChart>
         </ResponsiveContainer>
-      </motion.div>
+      </ChartCard>
 
-      {/* Severity Distribution - Pie Chart */}
-      <motion.div
-        whileHover={{ scale: 1.02 }}
-        className="bg-card border border-border rounded-xl p-6"
-      >
-        <div className="flex items-center gap-3 mb-4">
-          <PieIcon className="w-5 h-5 text-accent" />
-          <h2 className="text-lg font-semibold text-white">Severity Distribution</h2>
-        </div>
-        <ResponsiveContainer width="100%" height={300}>
+      <ChartCard title="Severity mix">
+        <ResponsiveContainer width="100%" height={220}>
           <PieChart>
             <Pie
               data={chartData.severityDistribution}
               cx="50%"
               cy="50%"
-              labelLine={false}
-              label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-              outerRadius={80}
-              fill="#8884d8"
+              innerRadius={52}
+              outerRadius={78}
+              paddingAngle={2}
               dataKey="value"
             >
-              {chartData.severityDistribution.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
+              {chartData.severityDistribution.map((entry) => (
+                <Cell key={entry.name} fill={entry.color} />
               ))}
             </Pie>
-            <Tooltip
-              contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px' }}
-              itemStyle={{ color: '#f1f5f9' }}
-            />
+            <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: '#e2e8f0' }} />
           </PieChart>
         </ResponsiveContainer>
-      </motion.div>
+      </ChartCard>
 
-      {/* Error Types - Bar Chart */}
       {chartData.errorTypes.length > 0 && (
-        <motion.div
-          whileHover={{ scale: 1.02 }}
-          className="bg-card border border-border rounded-xl p-6 lg:col-span-3"
-        >
-          <div className="flex items-center gap-3 mb-4">
-            <BarChart3 className="w-5 h-5 text-accent" />
-            <h2 className="text-lg font-semibold text-white">Error Types</h2>
-          </div>
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={chartData.errorTypes}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-              <XAxis dataKey="name" stroke="#94a3b8" />
-              <YAxis stroke="#94a3b8" />
-              <Tooltip
-                contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px' }}
-                itemStyle={{ color: '#f1f5f9' }}
-              />
-              <Bar dataKey="count" fill="#EF4444" radius={[4, 4, 0, 0]} />
+        <ChartCard title="Top error types" className="xl:col-span-3">
+          <ResponsiveContainer width="100%" height={220}>
+            <BarChart data={chartData.errorTypes} margin={{ top: 8, right: 16, bottom: 0, left: -18 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#233044" vertical={false} />
+              <XAxis dataKey="name" stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+              <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+              <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: '#e2e8f0' }} />
+              <Bar dataKey="count" fill="#94A3B8" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
-        </motion.div>
+        </ChartCard>
       )}
     </motion.div>
-  );
+  </section>
+);
+
+const tooltipStyle = {
+  backgroundColor: '#0f172a',
+  border: '1px solid #334155',
+  borderRadius: '8px',
+  color: '#e2e8f0',
 };
+
+const ChartCard = ({ title, className = '', children }: { title: string; className?: string; children: ReactNode }) => (
+  <div className={`rounded-xl border border-border bg-card p-4 ${className}`}>
+    <h3 className="mb-3 text-sm font-medium text-gray-200">{title}</h3>
+    {children}
+  </div>
+);
 
 export default Charts;
